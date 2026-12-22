@@ -4,7 +4,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Translates /api/* requests into CallEngine operations and rewrites .local
+ * Translates the /api requests into CallEngine operations and rewrites .local
  * mDNS ICE candidates to the HTTP socket address (Spec §5.3, §5.4, §8.4).
  */
 class WebGateway(
