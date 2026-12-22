@@ -3,7 +3,7 @@ package com.ziad.intercom.web
 import android.content.Context
 
 /**
- * Reads assets/web/* once into memory at service startup (Spec §6.3, §10.6).
+ * Reads the files in assets/web once into memory at service startup (Spec §6.3, §10.6).
  */
 class StaticAssets(context: Context) {
     private val files: Map<String, AssetEntry>
