@@ -1,0 +1,32 @@
+# Gradle and Android build output
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.iml
+.idea/
+
+# Android packaging output and signing material
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Node and the web client build output
+node_modules/
+dist/
+server.js
+npm-debug.log*
+yarn-error.log*
+
+# Environment files. No .env belongs in this repo.
+.env
+.env.*
+!.env.example
+
+# OS noise
+.DS_Store
+Thumbs.db
