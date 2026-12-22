@@ -13,8 +13,8 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLServerSocket
 
 /**
- * Embedded TLS 1.2+ HTTP/1.1 server bound to 0.0.0.0:8443 serving assets/web/*
- * and same-origin /api/* routes with strict CSP and no CORS headers (Spec §6, §9.3).
+ * Embedded TLS 1.2+ HTTP/1.1 server bound to 0.0.0.0:8443 serving assets/web
+ * and same-origin /api routes with strict CSP and no CORS headers (Spec §6, §9.3).
  */
 class WebServer(
     private val sslContext: SSLContext,
