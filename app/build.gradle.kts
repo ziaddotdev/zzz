@@ -31,6 +31,19 @@ android {
     compose = true
     buildConfig = true
   }
+
+  // BouncyCastle ships the same licence and notice files in each of its three jars, and an
+  // OSGI manifest that collides between bcprov and bcpkix. None of them are needed in the APK.
+  packaging {
+    resources {
+      excludes += setOf(
+        "META-INF/LICENSE.md",
+        "META-INF/LICENSE-notice.md",
+        "META-INF/NOTICE.md",
+        "META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+      )
+    }
+  }
 }
 
 dependencies {
