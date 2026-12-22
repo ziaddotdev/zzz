@@ -1,0 +1,6 @@
+{
+  "name": "إنتركم — عميل الشبكة المحلية",
+  "description": "واجهة متصفح عربية لإجراء مكالمات صوتية محلية عبر الشبكة الداخلية بدون إنترنت أو خوادم خارجية.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

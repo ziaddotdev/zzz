@@ -1,0 +1,12 @@
+{
+  "name": "intercom-web",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc && cp src/app.css dist/app.css && cp static/index.html dist/index.html"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2"
+  }
+}
