@@ -89,7 +89,7 @@ class CertStore(
             notBefore,
             notAfter,
             subject,
-            kp.publicKey
+            kp.public
         )
         builder.addExtension(
             Extension.subjectAlternativeName,
