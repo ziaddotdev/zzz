@@ -1,0 +1,18 @@
+<resources>
+    <string name="app_name">إنتركم</string>
+    <string name="home_title">إنتركم</string>
+    <string name="home_subtitle">مكالمات صوتية على نفس شبكة الواي فاي، من غير إنترنت ومن غير سيرفر خارجي.</string>
+    <string name="home_start">تشغيل السيرفر</string>
+    <string name="home_stop">إيقاف السيرفر</string>
+    <string name="home_state_stopped">السيرفر واقف</string>
+    <string name="home_state_starting">بيفتح…</string>
+    <string name="home_state_running">شغال على %1$s</string>
+    <string name="home_state_error">مشكلة: %1$s</string>
+    <string name="home_url_label">افتح العنوان ده من متصفح اللابتوب على نفس الشبكة، واقبل تحذير الشهادة مرة واحدة.</string>
+    <string name="home_qr_hint">أو امسح الكود بكاميرا الموبايل.</string>
+    <string name="home_engine_missing">محرك المكالمات لسه مش موجود في المستودع: الصفحة بتفتح وتشتغل، بس مفيش أجهزة ولا مكالمة لحد ما المحرك يتضاف.</string>
+    <string name="home_no_address">مفيش عنوان على الشبكة المحلية. اتأكد إنك متصل بواي فاي.</string>
+    <string name="notification_channel_name">سيرفر الإنتركم</string>
+    <string name="notification_title">الإنتركم شغال</string>
+    <string name="notification_text">%1$s</string>
+</resources>

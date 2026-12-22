@@ -1,0 +1,64 @@
+name: Build APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 9.9.4
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.9.4'
+
+      # The wrapper jar is a binary and is not committed, so it is generated here and the build
+      # then runs through ./gradlew like it would on a machine.
+      - name: Generate the Gradle wrapper
+        run: gradle wrapper --gradle-version 9.9.4 --distribution-type bin
+
+      - name: Build the debug APK
+        run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
+
+      - name: Report what was built
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$APK"
+          META=app/build/outputs/apk/debug/output-metadata.json
+          VERSION_NAME=$(python3 -c "import json;d=json.load(open('$META'));e=d['elements'][0];print(e['versionName'])")
+          VERSION_CODE=$(python3 -c "import json;d=json.load(open('$META'));e=d['elements'][0];print(e['versionCode'])")
+          SIZE=$(stat -c%s "$APK")
+          echo "versionName=$VERSION_NAME versionCode=$VERSION_CODE size=$SIZE" >> "$GITHUB_STEP_SUMMARY"
+          echo "APK $APK is $SIZE bytes, version $VERSION_NAME ($VERSION_CODE)"
+
+      - name: Upload the APK as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Attach the APK to a release
+        if: github.event_name == 'push'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: build-${{ github.run_number }}
+          body: |
+            Debug APK built from ${{ github.sha }} by run ${{ github.run_number }}.
+          files: app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
