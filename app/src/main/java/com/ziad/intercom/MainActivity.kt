@@ -1,7 +1,12 @@
 package com.ziad.intercom
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +23,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -29,6 +35,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import com.ziad.intercom.Diagnostics
 import com.ziad.intercom.web.Qr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -54,6 +62,31 @@ class MainActivity : ComponentActivity() {
 private fun HomeScreen() {
   val context = LocalContext.current
   val state by IntercomWebService.state.collectAsState()
+  val diagnostics by Diagnostics.text.collectAsState()
+
+  // The microphone is needed for a call and notifications for the foreground service notice.
+  // Asking here, before anything starts, keeps both out of the call path.
+  val permissionLauncher = rememberLauncherForActivityResult(
+    ActivityResultContracts.RequestMultiplePermissions()
+  ) { granted ->
+    granted.forEach { (name, ok) -> Diagnostics.log("permission $name granted=$ok") }
+  }
+  LaunchedEffect(Unit) {
+    val missing = buildList {
+      if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) !=
+        PackageManager.PERMISSION_GRANTED
+      ) {
+        add(Manifest.permission.RECORD_AUDIO)
+      }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+        PackageManager.PERMISSION_GRANTED
+      ) {
+        add(Manifest.permission.POST_NOTIFICATIONS)
+      }
+    }
+    if (missing.isNotEmpty()) permissionLauncher.launch(missing.toTypedArray())
+  }
   val url = state.url
   val qr by produceState<ImageBitmap?>(initialValue = null, url) {
     value = url?.let { target ->
@@ -131,5 +164,22 @@ private fun HomeScreen() {
       style = MaterialTheme.typography.bodySmall,
       textAlign = TextAlign.Center,
     )
+
+    if (diagnostics.isNotBlank()) {
+      Text(
+        text = stringResource(R.string.home_log_title),
+        style = MaterialTheme.typography.titleSmall,
+      )
+      Text(
+        text = diagnostics.takeLast(4000),
+        fontFamily = FontFamily.Monospace,
+        style = MaterialTheme.typography.bodySmall,
+      )
+      Text(
+        text = stringResource(R.string.home_log_hint),
+        style = MaterialTheme.typography.bodySmall,
+        textAlign = TextAlign.Center,
+      )
+    }
   }
 }

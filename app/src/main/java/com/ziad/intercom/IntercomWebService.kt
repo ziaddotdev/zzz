@@ -13,6 +13,7 @@ import com.ziad.intercom.web.CertStore
 import com.ziad.intercom.web.StaticAssets
 import com.ziad.intercom.web.WebGateway
 import com.ziad.intercom.web.WebServer
+import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,7 +44,11 @@ class IntercomWebService : Service() {
     val error: String? = null,
   )
 
-  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+  private val crashHandler = CoroutineExceptionHandler { _, error ->
+    Diagnostics.record(error, "uncaught in the server scope")
+  }
+
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO + crashHandler)
   private var server: WebServer? = null
 
   override fun onBind(intent: Intent?): IBinder? = null
@@ -54,12 +59,20 @@ class IntercomWebService : Service() {
   }
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-    startForeground(NOTIFICATION_ID, buildNotification(getString(R.string.home_state_starting)))
+    Diagnostics.log("service started")
+    try {
+      startForeground(NOTIFICATION_ID, buildNotification(getString(R.string.home_state_starting)))
+    } catch (error: Throwable) {
+      // Android 12+ can refuse a foreground service type. Losing the notification is bad, but
+      // losing the app is worse: keep serving and show why on screen.
+      Diagnostics.record(error, "startForeground refused; running without it")
+    }
     if (server == null) startServer()
     return START_NOT_STICKY
   }
 
   override fun onDestroy() {
+    Diagnostics.log("service stopping")
     server?.stop()
     server = null
     scope.cancel()
@@ -69,7 +82,9 @@ class IntercomWebService : Service() {
   private fun startServer() {
     scope.launch {
       val started = runCatching {
+        Diagnostics.log("looking for a LAN address")
         val address = lanAddress() ?: error(getString(R.string.home_no_address))
+        Diagnostics.log("LAN address $address; loading the certificate")
         val sslContext = withContext(Dispatchers.IO) {
           CertStore(applicationContext) { tlsPassword() }.loadOrGenerate(address)
         }
@@ -93,6 +108,7 @@ class IntercomWebService : Service() {
         )
         running.start()
         server = running
+        Diagnostics.log("listening on https://$address:$PORT")
         "https://" + address + ":" + PORT
       }
       started
@@ -101,6 +117,7 @@ class IntercomWebService : Service() {
           notify(getString(R.string.notification_text, url))
         }
         .onFailure { failure ->
+          Diagnostics.record(failure, "server did not start")
           val message = failure.message ?: failure.javaClass.simpleName
           _state.value = State(running = false, error = message)
           notify(getString(R.string.home_state_error, message))
